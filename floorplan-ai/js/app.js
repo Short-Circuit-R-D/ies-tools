@@ -2,7 +2,7 @@
   const $ = LX.$, esc = LX.esc;
   LX.header('Floor Plan AI'); LX.footer();
   const show = LX.tabs(document.body);
-  const MODELS = { anthropic: 'claude-sonnet-5-5', openai: 'gpt-4.1' };
+  const MODELS = { anthropic: 'claude-sonnet-5-5', openai: 'gpt-4.1', gemini: 'gemini-2.5-flash', openrouter: 'openrouter/free' };
   let plan = null, issues = [], history = [];
 
   $('#prov').value = LX.store.get('lx.fp.prov') || 'anthropic';
@@ -52,7 +52,7 @@
     const prov = $('#prov').value; $('#test').disabled = true; $('#msg').textContent = 'Listing models…';
     try {
       const ids = await Ai.listModels({ provider: prov, key });
-      const chat = prov === 'openai' ? ids.filter(i => /^(gpt|o\d|chatgpt)/.test(i) && !/audio|realtime|transcribe|tts|image|search|embedding|moderation/.test(i)) : ids;
+      const chat = prov === 'gemini' ? ids.filter(i => /^(gemini|gemma)/.test(i) && !/embedding|image|tts|live|aqa/.test(i)) : prov === 'openrouter' ? ids.filter(i => /:free$|^openrouter\/free$/.test(i)) : prov === 'openai' ? ids.filter(i => /^(gpt|o\d|chatgpt)/.test(i) && !/audio|realtime|transcribe|tts|image|search|embedding|moderation/.test(i)) : ids;
       $('#models').innerHTML = chat.map(i => `<option value="${esc(i)}">`).join('');
       $('#msg').textContent = 'Key works: ' + ids.length + ' models visible. Chat models: ' + chat.join(', ') + '. (Pick one in the Model box. This test does not check credit or rate limits.)';
     } catch (e) { $('#msg').textContent = e.message; }
