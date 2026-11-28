@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Floor Plan AI · LuxScale</title>
+<link rel="icon" href="https://studio.lxscale.com/icons/lxscale%20icon.svg">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/css/lx-base.css"><link rel="stylesheet" href="css/plan.css"></head>
+<body><div id="lx-header"></div>
+<main class="wrap"><div class="split">
+  <aside>
+    <div class="panel">
+      <div class="row"><div class="fit"><label>Provider</label><select id="prov"><option value="anthropic">Anthropic</option><option value="openai">OpenAI</option></select></div><div><label>Model</label><input id="model"></div></div>
+      <label style="margin-top:10px">Your API key (sent only to the provider)</label><input id="key" type="password" autocomplete="off" placeholder="sk-…">
+      <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="remember"> Remember in this browser</label>
+      <label style="margin-top:14px" id="plabel">Describe the plan</label>
+      <textarea id="prompt" rows="5" placeholder="A studio apartment 6 x 5 m with…"></textarea>
+      <div id="chips" style="margin-top:8px"></div>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="auto" checked> Let the AI fix problems it finds (up to 2 rounds)</label>
+      <div class="row" style="margin-top:12px"><div class="fit"><button class="btn red" id="go">Draw plan</button></div><div class="fit"><button class="btn" id="reset">New plan</button></div><div class="fit"><button class="btn" id="ex">Load example</button></div></div>
+      <p class="muted" id="msg" style="margin-top:10px"></p>
+    </div>
+    <div class="panel" style="margin-top:16px"><h3>Checks</h3><div id="issues" class="muted" style="margin-top:8px">Draw or load a plan.</div></div>
+  </aside>
+  <section>
+    <div class="row" style="margin-bottom:10px">
+      <div class="fit"><button class="btn dark" data-x="dxf">DXF</button></div><div class="fit"><button class="btn" data-x="svg">SVG</button></div><div class="fit"><button class="btn" data-x="png">PNG</button></div><div class="fit"><button class="btn" data-x="json">JSON</button></div><div class="fit"><button class="btn" data-x="print">Print / PDF</button></div>
+      <div class="fit"><label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="marks" checked> Show marks</label></div>
+    </div>
+    <div class="tabs" id="tabs"><button class="tab" data-tab="sheet">Sheet</button><button class="tab" data-tab="json">Plan JSON</button></div>
+    <div data-panel="sheet"><div id="sheet" class="sheet"><div class="notice info">The AI returns a plan as data. The drafting engine builds the walls, checks it and draws the sheet. DXF opens in AutoCAD, BricsCAD, DraftSight and the LuxScale room reader (rooms are closed polylines on <code>A-AREA</code>).</div></div></div>
+    <div data-panel="json"><textarea id="json" style="min-height:420px"></textarea><div style="margin-top:10px"><button class="btn" id="redraw">Redraw from JSON</button></div></div>
+  </section>
+</div></main>
+<div id="lx-footer"></div>
+<script src="../shared/js/lx-common.js"></script>
+<script src="js/engine.js"></script><script src="js/dxf.js"></script><script src="js/render.js"></script><script src="js/examples.js"></script><script src="js/ai.js"></script><script src="js/app.js"></script>
+</body></html>

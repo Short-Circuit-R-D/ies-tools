@@ -1,0 +1,16 @@
+/* Built-in sample: a symmetric Type C luminaire, ~60° beam. */
+window.SAMPLE_IES = `IESNA:LM-63-2002
+[TEST] SAMPLE-001
+[TESTLAB] LuxScale
+[ISSUEDATE] 2026-11-29
+[MANUFAC] Short Circuit
+[LUMCAT] SC-DL-30
+[LUMINAIRE] Sample downlight 30W
+[LAMP] LED 3000K
+TILT=NONE
+1 3600 1 13 1 1 2 0.2 0.2 0
+1 1 30
+0 10 20 30 40 50 60 70 80 90 100 110 120
+0
+1450 1400 1250 1050 800 500 280 130 45 8 0 0 0
+`;

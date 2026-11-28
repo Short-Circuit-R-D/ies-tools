@@ -1,0 +1,5 @@
+.split{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:18px;align-items:start}
+@media(max-width:900px){.split{grid-template-columns:1fr}}
+#out{max-height:70vh;margin-top:12px}
+#out .k{color:#3ab1d4}#out .s{color:#f7de65}#out .n{color:#f47937}
+#status b.ok{color:#2e7d32}#status b.bad{color:var(--lx-red)}

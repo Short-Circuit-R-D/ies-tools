@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Design Guides · LuxScale</title>
+<link rel="icon" href="https://studio.lxscale.com/icons/lxscale%20icon.svg">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/css/lx-base.css"><link rel="stylesheet" href="css/guides.css"></head>
+<body><div id="lx-header"></div>
+<main class="wrap" id="app">
+  <p class="lx-lead">An index of the Lighting Analysts how-to guides (AGi32 and ElumTools), with short notes in our own words, a tracker of ideas for LuxScale, and a quick luminaire-count calculator.</p>
+  <div class="tabs"><button class="tab" data-tab="lib">Library</button><button class="tab" data-tab="ideas">LuxScale ideas</button><button class="tab" data-tab="calc">Quick Calc</button></div>
+  <section data-panel="lib">
+    <div class="row" style="margin-bottom:12px"><div style="flex:2"><input id="q" placeholder="Search title, topic or note"></div><div class="fit"><label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="onlysaved"> Saved only</label></div></div>
+    <div id="swf"></div><div id="topf" style="margin-bottom:14px"></div>
+    <div class="grid gauto" id="cards"></div>
+    <p class="muted" style="margin-top:18px">Notes are short summaries based on each guide's published teaser, not on the full article. Open the original for the real detail. Source: lightinganalysts.com/how-to-guide.</p>
+  </section>
+  <section data-panel="ideas"><p class="muted" style="margin-bottom:12px">Our own suggestions, one per guide. Status is saved in this browser.</p><div class="tablewrap"><table id="ideas"></table></div></section>
+  <section data-panel="calc">
+    <div class="grid g2"><div class="panel"><h3>Lumen method</h3><p class="muted" style="margin:4px 0 14px">Average illuminance E = N × Φ × UF × MF ÷ A. A quick estimate in the spirit of a layout assistant, not a point-by-point calculation.</p>
+      <div class="grid g2" id="cin"></div></div>
+      <div class="panel"><div id="cout"></div></div></div>
+  </section>
+</main>
+<div id="lx-footer"></div>
+<script src="../shared/js/lx-common.js"></script><script src="js/data.js"></script><script src="js/app.js"></script>
+</body></html>

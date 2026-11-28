@@ -1,0 +1,7 @@
+.chart svg{width:100%;height:auto;display:block}
+svg .ring{fill:none;stroke:var(--lx-sand-3);stroke-width:1}
+svg .axis{stroke:var(--lx-sand-3);stroke-width:1}
+svg .lbl{font-size:10px;fill:var(--lx-teal-3)}
+svg .curve{fill:none;stroke-width:2}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin-top:6px}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px}

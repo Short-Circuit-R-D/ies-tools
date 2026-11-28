@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IESDesk Client · LuxScale</title>
+<link rel="icon" href="https://studio.lxscale.com/icons/lxscale%20icon.svg">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/css/lx-base.css"><link rel="stylesheet" href="css/client.css"></head>
+<body><div id="lx-header"></div>
+<main class="wrap">
+  <div class="panel section">
+    <div class="row">
+      <div style="flex:2"><label>API token (kept in this tab only)</label><input id="token" type="password" placeholder="iesdesk_…" autocomplete="off"></div>
+      <div><label>Base URL</label><input id="base" value="https://iesdesk.com"></div>
+      <div style="flex:2"><label>Proxy prefix (empty = direct call)</label><input id="proxy"></div>
+      <div class="fit"><button class="btn red" id="test">Test token</button></div>
+    </div>
+    <p class="muted" style="margin-top:8px">The API needs Enterprise or the API pilot, and blocks browser calls, so requests go through your proxy (<code>proxy/proxy.php</code>, v3). The token passes through that server.</p>
+  </div>
+  <div class="split">
+    <div class="panel" id="form">
+      <label>Endpoint</label><select id="ep"></select><p class="muted" id="note" style="margin:6px 0 12px"></p>
+      <div id="fields" class="grid g2"></div>
+      <div id="rawbox" class="hide">
+        <div class="row"><div class="fit"><label>Method</label><select id="rmethod"><option>GET</option><option>POST</option><option>PATCH</option></select></div><div><label>Path</label><input id="rpath" placeholder="/batches/101"></div></div>
+        <label style="margin-top:10px">Body</label><select id="rmode"><option value="none">None</option><option value="form">Form fields (key=value per line)</option><option value="json">JSON</option></select>
+        <textarea id="rbody" placeholder="key=value&#10;or JSON"></textarea><label style="margin-top:10px">File field name</label><input id="rfield" value="files[]">
+      </div>
+      <div id="filebox"><div class="drop" id="drop" style="margin-top:14px;padding:18px"><b>Add IES / LDT files</b><span class="muted" id="fcount">none selected</span></div><input type="file" id="file" multiple class="hide"></div>
+      <div class="row" style="margin-top:16px"><div class="fit"><button class="btn red" id="send">Send</button></div><div class="fit"><button class="btn" id="clear">Clear files</button></div><div class="fit"><button class="link" id="curl">Copy as curl</button></div></div>
+    </div>
+    <div>
+      <div class="panel sand" id="status">No request yet.</div>
+      <div id="dl" style="margin:12px 0"></div><div id="rows"></div>
+      <pre id="out" class="hide"></pre>
+    </div>
+  </div>
+</main>
+<div id="lx-footer"></div>
+<script src="../shared/js/lx-common.js"></script>
+<script src="js/api.js"></script><script src="js/catalog.js"></script><script src="js/app.js"></script>
+</body></html>
