@@ -43,8 +43,19 @@ When asked to change an existing plan, return the complete updated JSON. When gi
     return j.choices[0].message.content;
   }
 
+  async function listModels(cfg) {
+    const anth = cfg.provider === 'anthropic';
+    const r = await fetch(anth ? 'https://api.anthropic.com/v1/models?limit=100' : 'https://api.openai.com/v1/models', {
+      headers: anth ? { 'x-api-key': cfg.key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' } : { Authorization: 'Bearer ' + cfg.key }
+    });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 401) throw new Error('Key rejected (401). It is wrong, revoked, or belongs to the other provider.');
+    if (!r.ok) throw new Error('Provider answered ' + r.status + ': ' + String((j.error && j.error.message) || '').slice(0, 200));
+    return (j.data || []).map(m => m.id).sort();
+  }
+
   g.Ai = {
-    chat,
+    chat, listModels,
     parse(text) {
       const a = text.indexOf('{'), b = text.lastIndexOf('}');
       if (a < 0 || b < a) throw new Error('The model did not return JSON.');

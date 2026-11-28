@@ -47,6 +47,17 @@
     } finally { $('#go').disabled = false; }
   }
   $('#go').onclick = go;
+  $('#test').onclick = async () => {
+    const key = $('#key').value.trim(); if (!key) return LX.toast('Enter your API key');
+    const prov = $('#prov').value; $('#test').disabled = true; $('#msg').textContent = 'Listing models…';
+    try {
+      const ids = await Ai.listModels({ provider: prov, key });
+      const chat = prov === 'openai' ? ids.filter(i => /^(gpt|o\d|chatgpt)/.test(i) && !/audio|realtime|transcribe|tts|image|search|embedding|moderation/.test(i)) : ids;
+      $('#models').innerHTML = chat.map(i => `<option value="${esc(i)}">`).join('');
+      $('#msg').textContent = 'Key works: ' + ids.length + ' models visible. Chat models: ' + chat.join(', ') + '. (Pick one in the Model box. This test does not check credit or rate limits.)';
+    } catch (e) { $('#msg').textContent = e.message; }
+    finally { $('#test').disabled = false; }
+  };
   $('#reset').onclick = () => { history = []; plan = null; issues = []; $('#plabel').textContent = 'Describe the plan'; $('#go').textContent = 'Draw plan'; $('#msg').textContent = ''; $('#sheet').innerHTML = ''; $('#issues').textContent = 'Draw or load a plan.'; };
   $('#ex').onclick = () => { draw(EXAMPLE_PLAN); history = [{ role: 'user', content: 'Draw the example studio apartment.' }, { role: 'assistant', content: JSON.stringify(EXAMPLE_PLAN) }]; $('#plabel').textContent = 'Ask for a change'; $('#go').textContent = 'Apply change'; show('sheet'); };
   $('#redraw').onclick = () => { try { draw(JSON.parse($('#json').value)); show('sheet'); } catch (e) { LX.toast('JSON error: ' + e.message, 3500); } };
