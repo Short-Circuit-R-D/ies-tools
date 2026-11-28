@@ -4,10 +4,13 @@
 index.html                hub
 shared/                   lx-base.css, lx-common.js, ies-tools-core.min.js (MIT), data/cie-data.js (kept for the SPD Analyzer)
 proxy/proxy.php           CORS proxy v3 (replaces the earlier one)
+ies-library/              YOUR ORIGINAL IES Library Gallery (index.html, unchanged)
+photometric-explorer/     YOUR ORIGINAL Photometric API Explorer (unchanged)
+room-study/               Room calculation built from the Lighting Analysts ideas (direct + total, layout suggestion, masks, LPD, alternatives)
 ies-studio/               IES / LDT viewer, metrics, charts, validation, conversion (@ies-tools/core)
 iesdesk-client/           IESDesk API client (token, one-file calls, bulk jobs, raw requests)
 floorplan-ai/             AI floor plan -> checked A3 sheet -> DXF / SVG / PNG / PDF (own Anthropic or OpenAI key)
-design-guides/            Lighting Analysts how-to index, LuxScale idea tracker, Quick Calc
+design-guides/            Lighting Analysts how-to index
 ```
 
 ## Deploy

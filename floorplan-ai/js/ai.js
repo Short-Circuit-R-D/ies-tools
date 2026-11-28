@@ -17,6 +17,13 @@ Rules:
 6. Use typical sizes: double bed 1600 × 2000, sofa 2000 × 900, wardrobe 600 deep, WC 400 × 700, kitchen counter 600 deep, dining chair 450.
 When asked to change an existing plan, return the complete updated JSON. When given a list of validation issues, fix them and return the complete corrected JSON.`;
 
+  const fail = (r, j) => {
+    const m = String((j.error && j.error.message) || r.status), c = (j.error && (j.error.code || j.error.type)) || '';
+    if (/credit|quota|billing/i.test(m + c)) throw new Error('Your ' + 'provider account has no credit left. Add credit in its billing page, or switch provider above. (Load example works without a key.)');
+    if (r.status === 401) throw new Error('The API key was rejected. Check that it belongs to the selected provider.');
+    if (r.status === 404 || /model/i.test(m)) throw new Error('Model not found for this key: ' + m.slice(0, 120));
+    throw new Error(m.slice(0, 200));
+  };
   async function chat(cfg, messages) {
     if (cfg.provider === 'anthropic') {
       const r = await fetch('https://api.anthropic.com/v1/messages', {
@@ -24,14 +31,14 @@ When asked to change an existing plan, return the complete updated JSON. When gi
         headers: { 'content-type': 'application/json', 'x-api-key': cfg.key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
         body: JSON.stringify({ model: cfg.model, max_tokens: 8000, system: SYSTEM, messages })
       });
-      const j = await r.json(); if (!r.ok) throw new Error(j.error && j.error.message || r.status);
+      const j = await r.json().catch(() => ({})); if (!r.ok) fail(r, j);
       return j.content.filter(b => b.type === 'text').map(b => b.text).join('');
     }
     const r = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bearer ' + cfg.key },
       body: JSON.stringify({ model: cfg.model, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: SYSTEM }, ...messages] })
     });
-    const j = await r.json(); if (!r.ok) throw new Error(j.error && j.error.message || r.status);
+    const j = await r.json().catch(() => ({})); if (!r.ok) fail(r, j);
     return j.choices[0].message.content;
   }
 

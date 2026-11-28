@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Room Study · LuxScale</title>
+<link rel="icon" href="https://studio.lxscale.com/icons/lxscale%20icon.svg">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/css/lx-base.css"><link rel="stylesheet" href="css/room.css"></head>
+<body><div id="lx-header"></div>
+<main class="wrap"><div class="split">
+  <aside>
+    <div class="panel">
+      <h3>Luminaire</h3>
+      <div class="drop" id="drop" style="margin:10px 0;padding:16px"><b id="fname">Drop an .ies or .ldt file</b><span class="muted">or click to choose</span></div>
+      <input type="file" id="file" accept=".ies,.ldt,.txt" class="hide">
+      <div class="row"><div class="fit"><button class="btn" id="sample">Use sample</button></div><div><label>Watts (from file)</label><input id="watts" type="number" step="any"></div></div>
+      <div id="vmsg" style="margin-top:8px"></div>
+    </div>
+    <div class="panel" style="margin-top:14px"><h3>Room</h3><div class="grid g2" id="room" style="margin-top:10px"></div></div>
+    <div class="panel" style="margin-top:14px"><h3>Surfaces</h3><div id="surf" style="margin-top:10px"></div></div>
+    <div class="panel" style="margin-top:14px"><h3>Layout and targets</h3><div class="grid g2" id="lay" style="margin-top:10px"></div>
+      <label style="margin-top:10px">Excluded areas (furniture, voids): one per line, <code>x y width length</code> in m</label><textarea id="excl" rows="3" placeholder="2 1 1.5 0.8"></textarea>
+      <div class="row" style="margin-top:12px"><div class="fit"><button class="btn red" id="suggest">Suggest layout</button></div><div class="fit"><button class="btn dark" id="calc">Calculate</button></div></div>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="fast"> Numbers only (skip the picture)</label>
+    </div>
+  </aside>
+  <section>
+    <div id="empty" class="notice info">Load a luminaire, set the room and press Calculate. Direct light is computed point by point from the photometry; reflected light is an estimate added evenly. Results are maintained values.</div>
+    <div id="res" class="hide">
+      <div class="stats" id="stats"></div>
+      <div class="panel" style="margin-top:14px"><div id="pic"></div><p class="muted" id="picnote"></p></div>
+      <div class="panel" style="margin-top:14px"><h3>Direct against total</h3><div class="tablewrap" id="dt" style="margin-top:10px"></div><p class="muted" style="margin-top:8px" id="sens"></p></div>
+      <div class="panel" style="margin-top:14px"><div class="row"><h3 style="flex:1">Alternatives</h3><div class="fit"><button class="btn" id="save">Save this as an alternative</button></div><div class="fit"><button class="btn" id="csv">CSV</button></div></div><div class="tablewrap" id="alts" style="margin-top:10px"></div></div>
+    </div>
+  </section>
+</div></main>
+<div id="lx-footer"></div>
+<script src="../shared/js/ies-tools-core.min.js"></script><script src="../shared/js/lx-common.js"></script>
+<script src="../ies-studio/js/sample.js"></script><script src="js/calc.js"></script><script src="js/app.js"></script>
+</body></html>

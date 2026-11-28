@@ -43,7 +43,7 @@
       $('#msg').textContent = errs ? `${errs} problem(s) remain, marked on the sheet. Ask for a change below.` : 'Done. Ask for changes in the box above, e.g. “make the bedroom 3.6 m wide”.';
       $('#plabel').textContent = 'Ask for a change'; $('#go').textContent = 'Apply change'; $('#prompt').value = '';
     } catch (e) {
-      history.pop(); $('#msg').textContent = 'Error: ' + e.message + ' (a wrong model name or key is the usual cause)';
+      history.pop(); $('#msg').textContent = e.message;
     } finally { $('#go').disabled = false; }
   }
   $('#go').onclick = go;

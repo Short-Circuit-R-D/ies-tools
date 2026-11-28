@@ -1,0 +1,5 @@
+.split{display:grid;grid-template-columns:minmax(300px,390px) 1fr;gap:18px;align-items:start}
+@media(max-width:960px){.split{grid-template-columns:1fr}}
+.srow{display:grid;grid-template-columns:90px 1fr 70px;gap:8px;align-items:center;margin-bottom:8px}
+.srow label{margin:0}
+#pic svg{width:100%;height:auto;display:block}

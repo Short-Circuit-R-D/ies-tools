@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LuxScale · Photometric API Explorer</title>
+<link rel="icon" href="https://studio.lxscale.com/icons/lxscale%20icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
+<style>
+/* LuxScale brand identity */
+:root{
+  --red:#c91d26; --ink:#131d20; --teal3:#4c7480;
+  --paper:#f5f1ef; --sand1:#ebe4e0; --sand2:#e1d7d0; --sand3:#d7cac1;
+  --grad:linear-gradient(90deg,#f47937 0%,#f7de65 26.5%,#fbf3cf 46.8%,#3ab1d4 100%);
+  --font:"IBM Plex Sans","IBM Plex Sans Arabic",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font:400 15px/1.6 var(--font);min-height:100vh}
+.wrap{width:min(1200px,92%);margin:0 auto}
+header{padding:28px 0 8px}
+header img{height:40px;display:block}
+.bar{height:4px;background:var(--grad);margin:20px 0 28px}
+label{display:block;font-size:12px;font-weight:500;color:var(--teal3);margin-bottom:6px}
+input,select,textarea{width:100%;background:#fff;border:1px solid var(--sand3);color:var(--ink);padding:10px 12px;font:400 14px var(--font);border-radius:6px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--ink)}
+textarea{font:12px/1.5 var(--mono);min-height:70px;resize:vertical}
+.mono{font-family:var(--mono);font-size:13px}
+.line{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-bottom:12px}
+.line>div{flex:1;min-width:180px}
+.line>.fit{flex:0 0 auto;min-width:0}
+.btn{font:500 14px var(--font);padding:11px 18px;border-radius:6px;border:1px solid var(--sand3);background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-block}
+.btn:hover{border-color:var(--ink)}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.red:hover{background:#a8161e;border-color:#a8161e}
+.btn:disabled{opacity:.6;cursor:wait}
+.link{background:none;border:0;color:var(--teal3);font:400 13px var(--font);cursor:pointer;text-decoration:underline;padding:0}
+a.tag{display:inline-block;background:var(--sand1);border:1px solid var(--sand3);color:var(--ink);text-decoration:none;font-size:12px;font-weight:500;padding:3px 10px;border-radius:999px;margin:0 6px 6px 0}
+a.tag:hover{border-color:var(--ink)}
+.hide{display:none!important}
+.muted{color:var(--teal3);font-size:13px}
+#err{display:none;margin:4px 0 12px;padding:12px 16px;border-left:3px solid var(--red);background:var(--sand1);font-size:14px}
+#note{font-size:12px;color:var(--teal3);margin-bottom:6px}
+
+.tabs{display:flex;border-bottom:1px solid var(--sand2);margin:18px 0 22px}
+.tab{font:500 14px var(--font);background:none;border:0;color:var(--teal3);padding:12px 20px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tab.on{color:var(--ink);border-bottom-color:var(--ink)}
+
+.split{display:grid;grid-template-columns:300px 1fr;gap:24px;margin-bottom:80px}
+@media(max-width:860px){.split{grid-template-columns:1fr}}
+.side input{margin-bottom:10px}
+.list{max-height:62vh;overflow:auto;border:1px solid var(--sand2);border-radius:8px;background:#fff}
+.grp{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--teal3);padding:10px 12px 4px;background:var(--sand1);position:sticky;top:0}
+.op{display:flex;gap:8px;align-items:baseline;padding:8px 12px;cursor:pointer;border-bottom:1px solid var(--sand1);font-size:13px}
+.op:hover{background:var(--sand1)}
+.op.on{background:var(--ink);color:var(--paper)}
+.op b{font:500 10px var(--mono);text-transform:uppercase;min-width:38px}
+.op span{word-break:break-all}
+.panel{background:#fff;border:1px solid var(--sand2);border-radius:8px;padding:22px 24px}
+.panel h2{font:600 18px/1.3 var(--font);word-break:break-all}
+.panel h2 b{font:500 12px var(--mono);background:var(--ink);color:var(--paper);padding:2px 8px;border-radius:4px;margin-right:8px;text-transform:uppercase}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:18px 0}
+.fields small{display:block;font-size:11px;color:var(--teal3);margin-top:3px}
+.req{color:var(--red)}
+#result{margin-top:22px;border-top:1px solid var(--sand2);padding-top:18px}
+#result .meta{font:12px var(--mono);color:var(--teal3);margin-bottom:12px;word-break:break-all}
+#result img{max-width:100%;max-height:70vh;display:block;background:var(--sand1);border-radius:6px;margin-bottom:12px}
+#result embed,#result iframe{width:100%;height:70vh;border:1px solid var(--sand2);border-radius:6px;margin-bottom:12px}
+pre{background:var(--ink);color:var(--paper);padding:18px;border-radius:8px;overflow:auto;max-height:60vh;font:12px/1.6 var(--mono);margin-bottom:12px}
+
+.gh{font:600 16px var(--font);margin:6px 0 14px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;margin-bottom:34px}
+.card{background:var(--sand1);border-radius:8px;overflow:hidden;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(19,29,32,.12)}
+.thumb{aspect-ratio:4/3;background:var(--sand2);display:flex;align-items:center;justify-content:center}
+.thumb img{width:100%;height:100%;object-fit:contain;background:#fff;display:block}
+.meta2{padding:10px 14px 14px}
+.meta2 h3{font:500 13px/1.35 var(--font);word-break:break-word}
+.meta2 p{font:11px var(--mono);color:var(--teal3);margin-top:2px}
+
+#modal{position:fixed;inset:0;background:rgba(19,29,32,.72);display:none;align-items:center;justify-content:center;padding:4vw;z-index:20}
+#modal.open{display:flex}
+.sheet{background:var(--paper);width:min(860px,100%);max-height:90vh;overflow:auto;border-radius:10px}
+.sheet .img{background:#fff}
+.sheet .img img{width:100%;max-height:60vh;object-fit:contain;display:block}
+.sheet .body{padding:20px 24px 24px}
+.sheet h2{font:600 20px/1.2 var(--font);margin-bottom:6px}
+.sheet .path{font:12px var(--mono);color:var(--teal3);margin-bottom:14px;word-break:break-all}
+.close{float:right}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header><img src="https://studio.lxscale.com/icons/lxscale%20icon.svg" alt="LuxScale"></header>
+  <div class="bar"></div>
+
+  <div class="line">
+    <div style="flex:2"><label for="base">API base URL</label><input id="base" class="mono" value="https://api.photometriceditor.com" spellcheck="false"></div>
+    <div style="flex:2"><label for="spec">Swagger JSON URL (optional)</label><input id="spec" class="mono" placeholder="/swagger/v1/swagger.json" spellcheck="false"></div>
+    <div class="fit"><button class="btn red" id="load" type="button">Load docs</button></div>
+  </div>
+  <div class="line">
+    <div><label for="key">API key</label><input id="key" class="mono" value="demo" autocomplete="off" spellcheck="false"></div>
+    <div style="flex:2"><label for="proxy">CORS proxy prefix</label><input id="proxy" class="mono" value="https://shortcircuit.company/corsproxy/?url=" autocomplete="off" spellcheck="false"></div>
+  </div>
+  <div id="note"></div>
+  <div id="err"></div>
+
+  <div class="tabs">
+    <button class="tab on" data-t="explorer">Explorer</button>
+    <button class="tab" data-t="demo">Demo gallery</button>
+  </div>
+
+  <section id="t-explorer" class="split">
+    <div class="side">
+      <input id="q" placeholder="Filter endpoints…" autocomplete="off">
+      <div class="list" id="list"></div>
+    </div>
+    <div class="panel" id="panel"><p class="muted">Pick an endpoint on the left.</p></div>
+  </section>
+
+  <section id="t-demo" class="hide">
+    <div class="gh">Demo measurements</div>
+    <div class="gallery" id="g-meas"></div>
+    <div class="gh">Demo report templates</div>
+    <div class="gallery" id="g-tpl"></div>
+  </section>
+</div>
+
+<div id="modal"><div class="sheet" id="sheet"></div></div>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const base = () => $('base').value.trim().replace(/\/+$/, '');
+  const proxied = u => { const p = $('proxy').value.trim(); return p ? p + encodeURIComponent(u) : u; };
+
+  /* ---------- built-in endpoints (found in the public docs) ---------- */
+  const q = (name, def) => ({name, in:'query', required:true, type:'string', def});
+  const BUILTIN = [
+    {method:'get', path:'/RestApi/Get', tag:'RestApi', summary:'Endpoint from the docs link. Its parameters are not known here: use Extra query below.', params:[], body:null},
+    {method:'get', path:'/RestApi/GetProductImage', tag:'RestApi', summary:'Preview image of a measurement (short name like demo1, or a library file).', params:[q('key','@key'), q('measurement_file_name','demo1')], body:null},
+    {method:'get', path:'/RestApi/GetDemoReportPreviewImage', tag:'RestApi', summary:'Preview image of a demo report or graphic template.', params:[q('key','@key'), q('template_file_name','demo1')], body:null},
+    {method:'get', path:'/RestApi/DownloadDemoFile', tag:'RestApi', summary:'Download a demo file by its full library path.', params:[q('filepath','Public libraries/Demo measurements/Demo Downlight 4000K 40°.ies')], body:null}
+  ];
+  let OPS = BUILTIN, CUR = null, FROM_SPEC = false;
+
+  /* ---------- OpenAPI / Swagger parsing ---------- */
+  function parseSpec(j){
+    const deref = o => { let n = 0; while (o && o.$ref && n++ < 10){ o = o.$ref.replace(/^#\//,'').split('/').reduce((a,k) => a && a[decodeURIComponent(k.replace(/~1/g,'/').replace(/~0/g,'~'))], j); } return o; };
+    const field = (name, inn, req, sch, extra = {}) => {
+      sch = deref(sch) || {};
+      return Object.assign({name, in:inn, required:!!req, type:sch.type || 'string', enum:sch.enum, isFile:sch.type === 'file' || sch.format === 'binary', desc:sch.description, def:sch.default}, extra);
+    };
+    const out = [];
+    Object.keys(j.paths || {}).forEach(path => {
+      const item = j.paths[path];
+      ['get','post','put','patch','delete'].forEach(m => {
+        const op = item[m]; if (!op) return;
+        const params = [], form = []; let body = null;
+        [].concat(item.parameters || [], op.parameters || []).map(deref).forEach(p => {
+          if (!p) return;
+          if (p.in === 'body'){ body = {type:'json', fields:[]}; return; }
+          if (p.in === 'formData'){ form.push(field(p.name, 'form', p.required, p, {isFile:p.type === 'file', desc:p.description})); return; }
+          params.push(field(p.name, p.in, p.required, p.schema || p, {desc:p.description}));
+        });
+        if (form.length){ const mp = (op.consumes || j.consumes || []).some(c => /multipart/.test(c)) || form.some(f => f.isFile); body = {type: mp ? 'multipart' : 'form', fields:form}; }
+        const rb = deref(op.requestBody);
+        if (rb && rb.content){
+          const cts = Object.keys(rb.content);
+          const ct = cts.find(c => /multipart/.test(c)) || cts.find(c => /x-www-form/.test(c)) || cts.find(c => /json/.test(c)) || cts[0];
+          const sch = deref(rb.content[ct].schema) || {};
+          const props = sch.properties || {};
+          if (/multipart|x-www-form/.test(ct)) body = {type:/multipart/.test(ct) ? 'multipart' : 'form', fields:Object.keys(props).map(k => field(k, 'form', (sch.required || []).includes(k), props[k]))};
+          else body = {type:'json', ct, fields:[]};
+        }
+        out.push({method:m, path, tag:(op.tags && op.tags[0]) || 'default', summary:op.summary || op.description || '', params, body});
+      });
+    });
+    return out;
+  }
+
+  async function loadSpec(){
+    show(''); $('note').textContent = '';
+    const b = base(), custom = $('spec').value.trim();
+    const cands = custom ? [custom] : ['/swagger/v1/swagger.json','/swagger/v2/swagger.json','/swagger.json','/openapi.json','/swagger/docs/v1'];
+    $('load').disabled = true; $('load').textContent = 'Loading…';
+    for (const c of cands){
+      const u = /^https?:/i.test(c) ? c : b + (c.startsWith('/') ? '' : '/') + c;
+      for (const target of [proxied(u), u]){
+        try{
+          const r = await fetch(target, {headers:{Accept:'application/json'}});
+          if (!r.ok) continue;
+          const j = await r.json();
+          if (j && j.paths){ OPS = parseSpec(j); FROM_SPEC = true; CUR = null; renderList(); $('panel').innerHTML = '<p class="muted">Pick an endpoint on the left.</p>';
+            $('note').textContent = (j.info && j.info.title ? j.info.title + ' · ' : '') + OPS.length + ' endpoints loaded from ' + u; done(); return; }
+        }catch(e){}
+      }
+    }
+    OPS = BUILTIN; FROM_SPEC = false; renderList();
+    show('Could not read the Swagger spec automatically, so the built-in endpoints are shown. Open the Swagger page, click the JSON link under the title, paste that URL into “Swagger JSON URL” and press Load docs.');
+    done();
+    function done(){ $('load').disabled = false; $('load').textContent = 'Load docs'; }
+  }
+
+  /* ---------- endpoint list ---------- */
+  function renderList(){
+    const f = $('q').value.trim().toLowerCase();
+    const groups = {};
+    OPS.forEach((o, i) => { if (!f || (o.path + ' ' + o.summary + ' ' + o.tag).toLowerCase().includes(f)) (groups[o.tag] = groups[o.tag] || []).push(i); });
+    $('list').innerHTML = Object.keys(groups).map(t => '<div class="grp">' + esc(t) + '</div>' + groups[t].map(i =>
+      '<div class="op' + (CUR === i ? ' on' : '') + '" data-i="' + i + '"><b>' + esc(OPS[i].method) + '</b><span>' + esc(OPS[i].path) + '</span></div>').join('')).join('') || '<p class="muted" style="padding:12px">No endpoints.</p>';
+  }
+
+  /* ---------- operation form ---------- */
+  function openOp(i){
+    CUR = i; renderList();
+    const o = OPS[i];
+    const inputFor = (p, id) => {
+      if (p.isFile) return '<input type="file" id="' + id + '">';
+      if (p.enum) return '<select id="' + id + '">' + (p.required ? '' : '<option value=""></option>') + p.enum.map(v => '<option>' + esc(v) + '</option>').join('') + '</select>';
+      let v = p.def != null ? p.def : '';
+      if (v === '@key' || /^(key|apikey|api_key|api-key)$/i.test(p.name)) v = $('key').value.trim();
+      return '<input id="' + id + '" class="mono" value="' + esc(v) + '" spellcheck="false">';
+    };
+    const fld = (p, id) => '<div><label for="' + id + '">' + esc(p.name) + (p.required ? ' <span class="req">*</span>' : '') + ' · ' + esc(p.in) + '</label>' + inputFor(p, id) + (p.desc ? '<small>' + esc(p.desc) + '</small>' : '') + '</div>';
+    let h = '<h2><b>' + esc(o.method) + '</b>' + esc(o.path) + '</h2>' + (o.summary ? '<p class="muted" style="margin-top:6px">' + esc(o.summary) + '</p>' : '');
+    h += '<div class="fields">' + o.params.map((p, k) => fld(p, 'p' + k)).join('') +
+         (o.body && o.body.fields.length ? o.body.fields.map((p, k) => fld(p, 'b' + k)).join('') : '') + '</div>';
+    if (o.body && o.body.type === 'json') h += '<label for="jbody">Request body (JSON)</label><textarea id="jbody" placeholder="{ }"></textarea><div style="height:12px"></div>';
+    h += '<label for="extra">Extra query (one key=value per line)</label><textarea id="extra" placeholder="key=value"></textarea>';
+    h += '<div style="margin-top:14px;display:flex;gap:12px;align-items:center"><button class="btn red" id="send" type="button">Send</button><span class="muted" id="urlprev"></span></div><div id="result"></div>';
+    $('panel').innerHTML = h;
+    $('send').onclick = send;
+  }
+
+  /* ---------- request ---------- */
+  function build(o){
+    let path = o.path; const qs = new URLSearchParams();
+    o.params.forEach((p, k) => {
+      const el = $('p' + k); if (!el) return;
+      const v = el.value;
+      if (p.in === 'path') path = path.replace('{' + p.name + '}', encodeURIComponent(v));
+      else if (p.in === 'query' && v !== '') qs.append(p.name, v);
+    });
+    ($('extra').value || '').split('\n').forEach(l => { const m = l.match(/^\s*([^=\s]+)\s*=\s*(.*)$/); if (m) qs.append(m[1], m[2]); });
+    const url = base() + path + (qs.toString() ? '?' + qs.toString() : '');
+    const opts = {method:o.method.toUpperCase(), headers:{}};
+    if (o.body && opts.method !== 'GET'){
+      if (o.body.type === 'json'){ opts.body = $('jbody').value; opts.headers['Content-Type'] = o.body.ct || 'application/json'; }
+      else {
+        const fd = o.body.type === 'multipart' ? new FormData() : new URLSearchParams();
+        o.body.fields.forEach((p, k) => { const el = $('b' + k); if (!el) return;
+          if (p.isFile){ if (el.files[0]) fd.append(p.name, el.files[0]); } else if (el.value !== '') fd.append(p.name, el.value); });
+        opts.body = fd;
+      }
+    }
+    return {url, opts};
+  }
+  const nameFrom = (res, url, ct) => {
+    const cd = res.headers.get('content-disposition') || '';
+    const m = cd.match(/filename\*?=(?:UTF-8'')?"?([^";]+)"?/i);
+    if (m) return decodeURIComponent(m[1]);
+    let n = decodeURIComponent((url.split('?')[0].split('/').pop()) || 'response');
+    if (!/\.\w{2,5}$/.test(n)){ const ext = (ct.split('/')[1] || 'bin').split(';')[0].replace('svg+xml','svg').replace('jpeg','jpg'); n += '.' + ext; }
+    return n;
+  };
+  async function send(){
+    const o = OPS[CUR], {url, opts} = build(o), out = $('result');
+    $('urlprev').textContent = '';
+    out.innerHTML = '<p class="muted">Sending…</p>'; $('send').disabled = true;
+    const t0 = performance.now();
+    try{
+      const res = await fetch(proxied(url), opts);
+      const ms = Math.round(performance.now() - t0);
+      const ct = (res.headers.get('content-type') || '').toLowerCase();
+      const blob = await res.blob();
+      const obj = URL.createObjectURL(blob), fname = nameFrom(res, url, ct);
+      const kb = blob.size > 1024 ? (blob.size / 1024).toFixed(1) + ' KB' : blob.size + ' B';
+      let h = '<div class="meta">' + res.status + ' · ' + ms + ' ms · ' + kb + ' · ' + esc(ct || 'unknown type') + '<br>' + esc(url.replace(/(key=)[^&]+/i, '$1••••')) + '</div>';
+      if (ct.startsWith('image/')) h += '<img src="' + obj + '" alt="">';
+      else if (ct.includes('pdf')) h += '<embed src="' + obj + '" type="application/pdf">';
+      else if (ct.includes('json')){
+        let t = await blob.text(); try{ t = JSON.stringify(JSON.parse(t), null, 2); }catch(e){}
+        h += '<pre>' + esc(t.slice(0, 200000)) + '</pre>';
+      } else if (ct.startsWith('text/') || /xml|obj|ies|ldt/.test(ct) || blob.size < 200000 && !ct.includes('octet')){
+        h += '<pre>' + esc((await blob.text()).slice(0, 100000)) + '</pre>';
+      }
+      h += '<a class="tag" href="' + obj + '" download="' + esc(fname) + '">Download ' + esc(fname) + ' ↓</a>';
+      h += '<a class="tag" href="' + esc(url) + '" target="_blank" rel="noopener">Open original ↗</a>';
+      out.innerHTML = h;
+    }catch(e){
+      out.innerHTML = '<div id="err" style="display:block">Network error: ' + esc(e.message) + '. Check the proxy prefix, and that proxy.php allows api.photometriceditor.com.</div>';
+    }finally{ $('send').disabled = false; }
+  }
+
+  /* ---------- demo gallery (plain <img>, no CORS needed) ---------- */
+  const MD = 'Public libraries/Demo measurements/';
+  const MEAS = [
+    ['Demo COB LED Warm white 3172K.ies'],['Demo Downlight 4000K 29°.ies'],['Demo Downlight 4000K 40°.ies'],['Demo Downlight 4000K 74°.ies'],
+    ['Demo incandescent 60W 2614K.ies'],['Demo LED Bulb 7W 3000K.ies'],['Demo Streetlighting Fixture 5725K.ies'],['Demo COB LED Warm white.ldt'],
+    ['Demo Downlight 4000K 74°.ldt'],['Demo incandescent 60W.ldt'],['Demo LED Bulb 7W.ldt'],['Demo Streetlighting Fixture.ldt'],
+    ['Viso fixture files/Demo COB LED Warm white.fixture'],['Viso fixture files/Demo Downlight.fixture'],['Viso fixture files/Demo incandescent 60W.fixture'],
+    ['Viso fixture files/Demo LED Bulb 7W.fixture'],['Viso fixture files/Demo Streetlighting Fixture.fixture']
+  ].map((a, i) => ({short:'demo' + (i + 1), path:MD + a[0], name:a[0].split('/').pop()}));
+  const GT = 'Public libraries/Demo graphic templates/', RT = 'Public libraries/Demo report templates/';
+  const TPL = [
+    [GT,'BugRating 500x500 gray style'],[GT,'Cone diagram horizontal 1200x900'],[GT,'Cone diagram with illuminances 500x500 gray style'],[GT,'Cone diagram with illuminances 500x500'],
+    [GT,'Illuminance diagram 1200x900'],[GT,'Iso candela diagram 400x300'],[GT,'Iso foot candle diagram 1200x900'],[GT,'Iso lux diagram 1200x900'],
+    [GT,'Iso lux diagram 900x900 no legend gray style'],[GT,'Iso lux diagram 900x900 no legend'],[GT,'Polar plot circular 1200x1200'],
+    [GT,'Polar plot rectangular 1200x1200 gray style'],[GT,'Polar plot rectangular 1200x1200'],[RT,'DemoCompany Downlight - Indoor'],[RT,'DemoCompany Downlight - Outdoor'],
+    [RT,'IES Indoor Report with product photo'],[RT,'IES Indoor Report'],[RT,'IES Road Report'],[RT,'Indoor Style 2 with product photo'],[RT,'Indoor Style 2'],
+    [RT,'Multi-page report'],[RT,'One-page Report']
+  ].map((a, i) => ({short:'demo' + (i + 1), path:a[0] + a[1] + '.vrep', name:a[1]}));
+  const imgM = s => base() + '/RestApi/GetProductImage?key=demo&measurement_file_name=' + s;
+  const imgT = s => base() + '/RestApi/GetDemoReportPreviewImage?key=demo&template_file_name=' + s;
+  const dl = p => base() + '/RestApi/DownloadDemoFile?filepath=' + encodeURIComponent(p);
+  function renderDemo(){
+    const card = (kind, it, i) => '<div class="card" data-k="' + kind + '" data-i="' + i + '"><div class="thumb"><img loading="lazy" src="' + esc(kind === 'm' ? imgM(it.short) : imgT(it.short)) + '" alt=""></div><div class="meta2"><h3>' + esc(it.name) + '</h3><p>' + it.short + '</p></div></div>';
+    $('g-meas').innerHTML = MEAS.map((it, i) => card('m', it, i)).join('');
+    $('g-tpl').innerHTML = TPL.map((it, i) => card('t', it, i)).join('');
+  }
+  function openDemo(kind, i){
+    const it = (kind === 'm' ? MEAS : TPL)[i], pv = kind === 'm' ? imgM(it.short) : imgT(it.short);
+    $('sheet').innerHTML = '<div class="img"><img src="' + esc(pv) + '" alt=""></div><div class="body"><button class="btn close" id="x">Close</button><h2>' + esc(it.name) + '</h2><div class="path">' + esc(it.path) + '</div>' +
+      '<a class="tag" href="' + esc(pv) + '" target="_blank" rel="noopener">Preview ↗</a><a class="tag" href="' + esc(dl(it.path)) + '" target="_blank" rel="noopener">Download file ↗</a></div>';
+    $('modal').classList.add('open'); $('x').onclick = closeModal;
+  }
+  const closeModal = () => $('modal').classList.remove('open');
+
+  /* ---------- events ---------- */
+  function show(m){ const e = $('err'); e.textContent = m; e.style.display = m ? 'block' : 'none'; }
+  $('load').onclick = loadSpec;
+  $('q').oninput = renderList;
+  $('base').onchange = renderDemo;
+  document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === b));
+    $('t-explorer').classList.toggle('hide', b.dataset.t !== 'explorer');
+    $('t-demo').classList.toggle('hide', b.dataset.t !== 'demo');
+  });
+  document.addEventListener('click', e => {
+    const op = e.target.closest('.op'); if (op) openOp(+op.dataset.i);
+    const c = e.target.closest('.card'); if (c) openDemo(c.dataset.k, +c.dataset.i);
+    if (e.target.id === 'modal') closeModal();
+  });
+  document.addEventListener('keydown', e => e.key === 'Escape' && closeModal());
+
+  renderList(); renderDemo(); loadSpec();
+})();
+</script>
+</body>
+</html>

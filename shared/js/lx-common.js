@@ -3,7 +3,7 @@
   const LX = (g.LX = g.LX || {});
   LX.LOGO = 'https://studio.lxscale.com/icons/lxscale%20icon.svg';
   LX.DEFAULT_PROXY = 'https://shortcircuit.company/corsproxy/?url=';
-  LX.TOOLS = [['ies-studio', 'IES Studio'], ['iesdesk-client', 'IESDesk Client'], ['floorplan-ai', 'Floor Plan AI'], ['design-guides', 'Design Guides']];
+  LX.TOOLS = [['ies-library', 'IES Library'], ['photometric-explorer', 'Photometric API'], ['ies-studio', 'IES Studio'], ['iesdesk-client', 'IESDesk'], ['floorplan-ai', 'Floor Plan AI'], ['room-study', 'Room Study'], ['design-guides', 'Design Guides']];
   LX.$ = (s, r = document) => r.querySelector(s);
   LX.$$ = (s, r = document) => [...r.querySelectorAll(s)];
   LX.esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
