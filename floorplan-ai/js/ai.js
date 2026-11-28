@@ -18,6 +18,7 @@ Rules:
 When asked to change an existing plan, return the complete updated JSON. When given a list of validation issues, fix them and return the complete corrected JSON.`;
 
   const fail = (r, j, cfg) => {
+    if (Array.isArray(j)) j = j[0] || {};
     const m = String((j.error && j.error.message) || r.status), c = (j.error && (j.error.code || j.error.type)) || '';
     if (/credit|quota|billing/i.test(m + c)) throw new Error('Your ' + 'provider account has no credit left. Add credit in its billing page, or switch provider above. (Load example works without a key.)');
     if (r.status === 429) throw new Error('Provider answered 429 (' + (c || 'rate limit') + '): ' + m.slice(0, 220) + ' Your key is valid. This means no credit or a rate limit. Check billing and limits on the provider page, wait a minute, or try gpt-4o-mini.');
