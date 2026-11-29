@@ -58,6 +58,10 @@ input:focus,select:focus{border-color:var(--ink)}
 .thumb span{font:500 44px var(--font);color:var(--sand3)}
 .meta{padding:14px 16px 16px}
 .meta h3{font:500 15px/1.3 var(--font);word-break:break-word}
+.meta p.man{color:var(--ink);font-weight:500;-webkit-line-clamp:1}
+.meta p.hs{font:11px var(--mono);word-break:break-all;-webkit-line-clamp:1;margin-top:6px}
+.tools select{width:230px}
+.sub{font-size:13px;color:var(--teal3);margin:-6px 0 14px;word-break:break-all}
 .meta p{font-size:13px;color:var(--teal3);margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pager{display:flex;gap:12px;justify-content:center;align-items:center;margin-top:28px;font-size:13px;color:var(--teal3)}
 pre{background:var(--ink);color:var(--paper);padding:20px;border-radius:8px;overflow:auto;max-height:70vh;font:12px/1.6 var(--mono)}
@@ -131,8 +135,8 @@ a.tag:hover{border-color:var(--ink)}
 
   <section id="out">
     <div class="tools">
-      <div class="l"><button class="link hide" id="back" type="button">← Back</button><input id="q" placeholder="Filter…" autocomplete="off"></div>
-      <div class="r"><button class="link" id="rawBtn" type="button">Raw JSON</button></div>
+      <div class="l"><button class="link hide" id="back" type="button">← Back</button><input id="q" placeholder="Search every field…" autocomplete="off"><select id="man" class="hide" aria-label="Manufacturer"></select><span class="muted" id="cnt"></span></div>
+      <div class="r"><button class="link hide" id="allp" type="button">Load all pages</button><button class="link" id="rawBtn" type="button">Raw JSON</button></div>
     </div>
     <div class="gallery" id="gallery"></div>
     <div id="raw" class="hide"></div>
@@ -152,7 +156,7 @@ a.tag:hover{border-color:var(--ink)}
   const IMG_KEY = /(image|img|photo|thumb|picture|cover|logo|avatar|banner|icon|poster)/i;
   const TITLE = ['name','title','label','manufacturer','tag','filename','file','id','uid','hash'];
   const DESC = ['description','summary','subtitle','desc','manufacturer','category','type','luminaire'];
-  let RAW, FLAT = [], MAP = {}, CUR = 'manufacturers', STACK = [];
+  let RAW, FLAT = [], MAP = {}, CUR = 'manufacturers', STACK = [], HAY = [], MANS = null, MANS_BUSY = false, ALLRUN = false;
 
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
@@ -214,6 +218,9 @@ a.tag:hover{border-color:var(--ink)}
     MAP.desc  = DESC.map(t => ks.find(k => leaf(k) === t && k !== MAP.title)).find(Boolean) || null;
     MAP.uid   = ['uid','id'].map(t => ks.find(k => leaf(k) === t)).find(Boolean) || null;
     MAP.hash  = ks.find(k => leaf(k) === 'hash') || null;
+    MAP.lum   = ks.find(k => leaf(k) === 'luminaire') || null;
+    MAP.muid  = ks.find(k => leaf(k) === 'manuid') || null;
+    MAP.mname = ['manufacturstring','manufacturer','manufacturername','manufacturer_name','manname'].map(t => ks.find(k => leaf(k) === t)).find(Boolean) || null;
     return ks.length;
   }
 
@@ -230,6 +237,8 @@ a.tag:hover{border-color:var(--ink)}
     const recs = records(d);
     FLAT = recs.map(r => isObj(r) || Array.isArray(r) ? flat(r) : {value: r});
     const nf = detect();
+    if (CUR === 'manufacturers' && MAP.uid && MAP.title) MANS = new Map(FLAT.filter(f => f[MAP.uid] != null).map(f => [String(f[MAP.uid]), String(f[MAP.title] ?? '')]));
+    buildHay(); buildManFilter();
     info(meta.url, meta.status, meta.ms, meta.size, recs.length, nf);
     $('out').style.display = 'block';
     $('raw').innerHTML = '<pre>' + esc(JSON.stringify(d, null, 2)) + '</pre>';
@@ -237,21 +246,49 @@ a.tag:hover{border-color:var(--ink)}
     $('pager').classList.toggle('hide', !paged);
     $('pg').textContent = 'Page ' + ($('page').value || 0);
     $('back').classList.toggle('hide', !STACK.length);
-    render();
+    $('allp').classList.toggle('hide', !paged);
+    render(); ensureMans();
     if (CUR === 'ies' && FLAT.length === 1) detail(0);
   }
+  /* manufacturer name: from the record itself, else looked up by manUid in the manufacturers list */
+  const manName = f => { if (MAP.mname && f[MAP.mname]) return String(f[MAP.mname]); const u = MAP.muid ? f[MAP.muid] : null; return u != null && MANS && MANS.get(String(u)) || ''; };
+  const manKey = f => { const u = MAP.muid ? f[MAP.muid] : null; if (u != null && u !== '') return 'u:' + u; const n = manName(f); return n ? 'n:' + n.toLowerCase() : ''; };
+  const isIesList = () => !!(MAP.hash && (MAP.lum || MAP.muid || MAP.mname));
+  function buildHay(){ HAY = FLAT.map(f => (Object.values(f).join(' ') + ' ' + manName(f)).toLowerCase()); }
+  function buildManFilter(){
+    const sel = $('man'), prev = sel.value, g = new Map();
+    if (isIesList()) FLAT.forEach(f => { const k = manKey(f); if (!k) return; const e = g.get(k) || {n:0, name:'', uid: MAP.muid && f[MAP.muid] != null ? f[MAP.muid] : ''}; e.n++; e.name = e.name || manName(f); g.set(k, e); });
+    sel.classList.toggle('hide', g.size < 2);
+    sel.innerHTML = '<option value="">All manufacturers (' + g.size + ')</option>' + [...g].sort((x, y) => (x[1].name || '~').localeCompare(y[1].name || '~')).map(([k, e]) =>
+      '<option value="' + esc(k) + '">' + esc((e.name || 'Manufacturer ' + e.uid) + (e.uid !== '' ? ' (' + e.uid + ')' : '') + ' · ' + e.n) + '</option>').join('');
+    sel.value = g.has(prev) ? prev : '';
+  }
+  async function ensureMans(){
+    if (!MAP.muid || MAP.mname || MANS || MANS_BUSY) return;
+    MANS_BUSY = true;
+    try{
+      const res = await fetch(proxied(BASE + 'manufacturers/data.json'), {headers:{Accept:'application/json'}});
+      if (!res.ok) return;
+      const fl = records(await res.json()).filter(isObj).map(r => flat(r)), ks = []; fl.slice(0, 50).forEach(f => Object.keys(f).forEach(k => ks.includes(k) || ks.push(k)));
+      const uk = ['uid','id','manuid'].map(t => ks.find(k => leaf(k) === t)).find(Boolean);
+      const nk = TITLE.map(t => ks.find(k => leaf(k) === t && fl.some(f => typeof f[k] === 'string' && f[k]))).find(Boolean);
+      if (uk && nk){ MANS = new Map(fl.filter(f => f[uk] != null).map(f => [String(f[uk]), String(f[nk] ?? '')])); buildHay(); buildManFilter(); render(); }
+    }catch(e){} finally{ MANS_BUSY = false; }
+  }
+  const titleOf = (f, i) => MAP.hash && MAP.lum && f[MAP.lum] ? String(f[MAP.lum]) : MAP.title && f[MAP.title] != null && f[MAP.title] !== '' ? String(f[MAP.title]) : 'Record ' + (i+1);
   function render(){
-    const q = $('q').value.trim().toLowerCase();
-    const ids = FLAT.map((_,i)=>i).filter(i => !q || Object.values(FLAT[i]).some(v => String(v).toLowerCase().includes(q)));
+    const toks = $('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean), mk = $('man').value;
+    const ids = FLAT.map((_,i)=>i).filter(i => (!mk || manKey(FLAT[i]) === mk) && toks.every(t => HAY[i] && HAY[i].includes(t)));
+    $('cnt').textContent = FLAT.length > 1 ? (ids.length === FLAT.length ? FLAT.length + ' records' : ids.length + ' of ' + FLAT.length) : '';
     $('gallery').innerHTML = ids.length ? ids.slice(0,400).map(i => {
-      const f = FLAT[i];
-      const t = MAP.title && f[MAP.title] != null && f[MAP.title] !== '' ? String(f[MAP.title]) : 'Record ' + (i+1);
-      const img = MAP.img ? f[MAP.img] : null;
-      const d = MAP.desc ? f[MAP.desc] : '';
+      const f = FLAT[i], iesCard = MAP.hash && MAP.lum && f[MAP.lum];
+      const t = titleOf(f, i), img = MAP.img ? f[MAP.img] : null;
+      const d = iesCard ? '' : MAP.desc ? f[MAP.desc] : '';
+      const mn = iesCard ? manName(f) : '', hs = iesCard && f[MAP.hash] ? String(f[MAP.hash]) : '';
       return '<div class="card" data-i="' + i + '"><div class="thumb">' +
-        (img ? '<img loading="lazy" src="' + esc(img) + '" alt="" onerror="this.parentNode.innerHTML=\'<span>•</span>\'">' : '<span>' + esc(t.charAt(0).toUpperCase()) + '</span>') +
-        '</div><div class="meta"><h3>' + esc(t) + '</h3>' + (d ? '<p>' + esc(d) + '</p>' : '') + '</div></div>';
-    }).join('') : '<p>No records.</p>';
+        (img ? '<img loading="lazy" src="' + esc(img) + '" alt="" onerror="this.parentNode.innerHTML=\'<span>?</span>\'">' : '<span>' + esc(t.charAt(0).toUpperCase()) + '</span>') +
+        '</div><div class="meta"><h3>' + esc(t) + '</h3>' + (mn ? '<p class="man">' + esc(mn) + '</p>' : '') + (d ? '<p>' + esc(d) + '</p>' : '') + (hs ? '<p class="hs">' + esc(hs) + '</p>' : '') + '</div></div>';
+    }).join('') : '<p>No records' + (toks.length || mk ? ' match this search' : '') + '.</p>';
   }
   const urlOf = (f, name) => { const k = Object.keys(f).find(k => leaf(k) === name); return k ? f[k] : null; };
   const proxied = u => { const p = $('proxy').value.trim(); return p ? p + encodeURIComponent(u) : u; };
@@ -266,7 +303,7 @@ a.tag:hover{border-color:var(--ink)}
 
   function detail(i){
     const f = FLAT[i], img = MAP.img ? f[MAP.img] : null;
-    const t = MAP.title && f[MAP.title] != null ? f[MAP.title] : 'Record ' + (i+1);
+    const t = titleOf(f, i), mn = manName(f), hs = MAP.hash && MAP.lum && f[MAP.hash] ? String(f[MAP.hash]) : '';
     const iesUrl = urlOf(f, 'downloadurlies'), ldtUrl = urlOf(f, 'downloadurlldt');
     const acts = (iesUrl || ldtUrl) ?
       '<div class="acts">' +
@@ -275,7 +312,7 @@ a.tag:hover{border-color:var(--ink)}
       (iesUrl ? '<button class="btn" id="draw" type="button">Redraw</button>' : '') +
       '</div><div id="plot"></div>' : '';
     $('sheet').innerHTML = (img ? '<div class="img"><img src="' + esc(img) + '" alt=""></div>' : '') +
-      '<div class="body"><button class="btn close" id="x">Close</button><h2>' + esc(t) + '</h2>' + acts +
+      '<div class="body"><button class="btn close" id="x">Close</button><h2>' + esc(t) + '</h2>' + (mn || hs ? '<div class="sub">' + esc([mn, hs].filter(Boolean).join(' · ')) + '</div>' : '') + acts +
       '<details class="all"' + (acts ? '' : ' open') + '><summary>All fields</summary><table>' +
       Object.keys(f).map(k => '<tr><td>' + esc(k) + '</td><td>' + cell(k, f[k]) + '</td></tr>').join('') + '</table></details></div>';
     $('modal').classList.add('open'); $('x').onclick = close;
@@ -420,12 +457,38 @@ a.tag:hover{border-color:var(--ink)}
     }finally{ $('go').disabled = false; $('go').textContent = 'Fetch'; }
   }
 
+  /* ---- load every page of a manufacturer or tag so the search covers all of it ---- */
+  async function loadAllPages(){
+    if (ALLRUN){ ALLRUN = false; return; }
+    const mode = $('mode').value; if (mode !== 'manufacturer' && mode !== 'tag') return;
+    show(''); let req; try { req = build(mode); } catch(e){ return show(esc(e.message)); }
+    ALLRUN = true; const btn = $('allp'), start = +$('page').value || 0, all = [], seen = new Set(); let p = start, size = 0;
+    btn.textContent = 'Stop loading';
+    try{
+      while (ALLRUN && p - start < 80){
+        $('page').value = p;
+        const res = await fetch(proxied(BASE + build(mode).path), {headers:{Accept:'application/json'}});
+        if (!res.ok) throw new Error('page ' + p + ' answered HTTP ' + res.status);
+        const txt = await res.text(); size += txt.length;
+        const fresh = records(JSON.parse(txt)).filter(isObj).filter(r => { const h = r.hash || JSON.stringify(r); if (seen.has(h)) return false; seen.add(h); return true; });
+        if (!fresh.length) break;
+        all.push(...fresh); p++;
+        btn.textContent = 'Stop loading (' + all.length + ' records)';
+        await new Promise(r => setTimeout(r, 250));
+      }
+      if (all.length){ ingest(all, {status:200, ms:0, size, url:'(pages ' + start + ' to ' + (p - 1) + ' combined)', mode}); $('pg').textContent = 'Pages ' + start + ' to ' + (p - 1); }
+      else show('No records came back.');
+    }catch(e){ show('Could not load all pages: ' + esc(e.message)); if (all.length) ingest(all, {status:200, ms:0, size, url:'(partial)', mode}); }
+    finally{ ALLRUN = false; $('page').value = start; btn.textContent = 'Load all pages'; }
+  }
+
   /* ---- events ---- */
   $('go').onclick = () => { STACK = []; run(); };
   document.querySelectorAll('input').forEach(el => el.addEventListener('keydown', e => { if (e.key === 'Enter' && el.id !== 'q'){ STACK = []; run(); } }));
   $('mode').onchange = syncFields;
   $('eye').onclick = () => { const k = $('key'), s = k.type === 'password'; k.type = s ? 'text' : 'password'; $('eye').textContent = s ? 'Hide' : 'Show'; };
-  $('q').oninput = render;
+  $('q').oninput = render; $('man').onchange = render;
+  $('allp').onclick = loadAllPages;
   $('rawBtn').onclick = () => {
     const raw = $('raw').classList.contains('hide');
     $('raw').classList.toggle('hide', !raw); $('gallery').classList.toggle('hide', raw);
