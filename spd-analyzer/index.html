@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPD Analyzer · LuxScale</title>
+<link rel="icon" href="https://studio.lxscale.com/icons/lxscale%20icon.svg">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/css/lx-base.css"><link rel="stylesheet" href="css/spd.css"></head>
+<body><div id="lx-header"></div>
+<main class="wrap">
+  <p class="lx-lead">Load a spectrum from a spectroradiometer and get melanopic EDI, CCT, Duv, CRI and the five α-opic ratios. Everything is calculated in your browser. The file is not uploaded.</p>
+  <div class="row section">
+    <div class="drop" id="drop"><b>Drop a CSV, TSV, TXT or TM-27 SPDX file</b><span class="muted">or click to choose</span></div>
+    <div class="fit sampbox"><label for="sample">Or try a sample</label>
+      <select id="sample">
+        <option value="">Choose…</option>
+        <option value="d65">Daylight D65</option>
+        <option value="a">Illuminant A (blackbody 2856 K)</option>
+        <option value="bb4000">Blackbody 4000 K</option>
+        <option value="led4000">LED model, about 4000 K</option>
+        <option value="led2700">LED model, about 2700 K</option>
+      </select></div>
+    <input type="file" id="file" accept=".csv,.tsv,.txt,.spdx,.xml,.dat" class="hide">
+  </div>
+  <div class="panel sand section" id="opts">
+    <div class="row">
+      <div><label for="lux">Photopic illuminance at the eye (lx)</label><input id="lux" type="number" min="1" value="500" step="10"></div>
+      <div id="colbox" class="hide"><label for="col">Spectrum column</label><select id="col"></select></div>
+      <div class="fit"><label class="chk"><input type="checkbox" id="abs"> Values are absolute (W/m²/nm). Use them to find the illuminance.</label></div>
+    </div>
+  </div>
+  <div id="empty" class="notice info">No spectrum loaded. Files need wavelength in the first column (nm) and the spectral value in the next one. Delimiters, decimal commas and header rows are detected automatically.</div>
+  <div id="main" class="hide">
+    <h2 id="name"></h2><p class="muted" id="sub" style="margin-bottom:14px"></p>
+    <div id="warn"></div>
+    <div class="stats" id="stats"></div>
+    <div class="tabs" style="margin-top:26px">
+      <button class="tab" data-tab="sum">Spectrum</button><button class="tab" data-tab="alpha">α-opic</button>
+      <button class="tab" data-tab="cri">Color rendering</button><button class="tab" data-tab="data">Data</button>
+    </div>
+    <section data-panel="sum">
+      <div class="panel"><div id="chart"></div>
+        <label class="chk" style="margin-top:10px"><input type="checkbox" id="showmel" checked> Show the melanopic action spectrum</label></div>
+      <h3 style="margin:24px 0 10px">WELL v2 L03 check</h3>
+      <div class="tablewrap" id="well"></div>
+      <p class="muted" style="margin-top:8px">Thresholds are 136 lx (Tier 1) and 250 lx (Tier 2) of melanopic EDI at eye height. The table also shows the illuminance this spectrum needs to reach each one.</p>
+    </section>
+    <section data-panel="alpha"><div class="tablewrap" id="atable"></div>
+      <p class="muted" style="margin-top:8px">DER is the ratio to D65 at equal photopic illuminance, so D65 reads 1.000 in every row. ELR is in mW per lumen. α-opic EDI is DER times the illuminance you entered.</p></section>
+    <section data-panel="cri"><div class="stats" id="crstats" style="margin-bottom:16px"></div><div class="tablewrap" id="crtable"></div></section>
+    <section data-panel="data">
+      <div class="row" style="margin-bottom:12px"><div class="fit"><button class="btn" id="dljson">Download results (JSON)</button></div><div class="fit"><button class="btn" id="dlcsv">Download 5 nm spectrum (CSV)</button></div></div>
+      <div class="tablewrap" id="dtable"></div>
+    </section>
+  </div>
+  <details class="lx-d" style="margin-top:34px"><summary>How it is calculated</summary>
+    <ul>
+      <li>The spectrum is resampled to 5 nm from 380 to 780 nm by linear interpolation. Anything outside the measured range counts as zero.</li>
+      <li>Chromaticity uses the CIE 1931 2° observer. CCT and Duv come from a search along the Planckian locus in the CIE 1960 UCS.</li>
+      <li>CRI follows CIE 13.3-1995 with a Planckian reference below 5000 K and a CIE D-series reference from 5000 K up.</li>
+      <li>α-opic DER and ELR use the CIE S 026:2018 action spectra, normalised against D65. Melanopic EDI is DER times photopic illuminance.</li>
+      <li>Reference data: CIE tables from colour-science and the CIE S 026 toolbox. D65 gives CCT 6504 K, Duv 0.0032, Ra 100 and melanopic ELR 1.326 mW/lm here.</li>
+    </ul></details>
+</main>
+<div id="lx-footer"></div>
+<script src="../shared/data/cie-data.js"></script>
+<script src="../shared/js/lx-common.js"></script>
+<script src="js/spd.js"></script><script src="js/parse.js"></script><script src="js/chart.js"></script><script src="js/app.js"></script>
+</body></html>

@@ -1,0 +1,10 @@
+.sampbox{min-width:230px}
+label.chk{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--lx-teal-2);margin:0}
+.sampbox select{padding:11px 12px}
+#chart svg{width:100%;height:auto;display:block}
+.bar{display:block;height:8px;border-radius:4px;background:var(--lx-sand-2);min-width:120px;position:relative}
+.bar i{display:block;height:100%;border-radius:4px;background:var(--lx-ink)}
+.bar i.low{background:var(--lx-orange)}
+td.sw{width:34px}
+.stat.warnc{background:#f7dfe0}
+#warn .notice{margin:0 0 10px}

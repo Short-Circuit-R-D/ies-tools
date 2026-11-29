@@ -9,6 +9,7 @@ photometric-explorer/     YOUR ORIGINAL Photometric API Explorer (unchanged)
 ies-studio/               IES / LDT viewer, metrics, charts, validation, conversion (@ies-tools/core)
 iesdesk-client/           IESDesk API client (token, one-file calls, bulk jobs, raw requests)
 floorplan-ai/             AI floor plan -> checked A3 sheet -> DXF / SVG / PNG / PDF (own Anthropic or OpenAI key)
+spd-analyzer/             SPD analysis: mel-EDI/DER, CCT, Duv, CRI, alpha-opic (CIE S 026), CSV/TSV and TM-27 SPDX input
 design-guides/            Lighting Analysts how-to index
 ```
 
