@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/css/phot-view.css">
 <style>
 /* LuxScale brand identity */
 :root{
@@ -82,6 +83,7 @@ pre{background:var(--ink);color:var(--paper);padding:18px;border-radius:8px;over
 
 #modal{position:fixed;inset:0;background:rgba(19,29,32,.72);display:none;align-items:center;justify-content:center;padding:4vw;z-index:20}
 #modal.open{display:flex}
+.sheet.wide{width:min(1120px,100%)} .sheet.wide .img img{max-height:30vh}
 .sheet{background:var(--paper);width:min(860px,100%);max-height:90vh;overflow:auto;border-radius:10px}
 .sheet .img{background:#fff}
 .sheet .img img{width:100%;max-height:60vh;object-fit:contain;display:block}
@@ -132,6 +134,10 @@ pre{background:var(--ink);color:var(--paper);padding:18px;border-radius:8px;over
 
 <div id="modal"><div class="sheet" id="sheet"></div></div>
 
+<script src="../shared/js/ies-tools-core.min.js"></script>
+<script src="../shared/js/lx-common.js"></script>
+<script src="../ies-studio/js/charts.js"></script>
+<script src="../shared/js/phot-view.js"></script>
 <script>
 (function(){
   const $ = id => document.getElementById(id);
@@ -325,10 +331,28 @@ pre{background:var(--ink);color:var(--paper);padding:18px;border-radius:8px;over
     $('g-tpl').innerHTML = TPL.map((it, i) => card('t', it, i)).join('');
   }
   function openDemo(kind, i){
+    $('sheet').classList.remove('wide');
     const it = (kind === 'm' ? MEAS : TPL)[i], pv = kind === 'm' ? imgM(it.short) : imgT(it.short);
     $('sheet').innerHTML = '<div class="img"><img src="' + esc(pv) + '" alt=""></div><div class="body"><button class="btn close" id="x">Close</button><h2>' + esc(it.name) + '</h2><div class="path">' + esc(it.path) + '</div>' +
       '<a class="tag" href="' + esc(pv) + '" target="_blank" rel="noopener">Preview ↗</a><a class="tag" href="' + esc(dl(it.path)) + '" target="_blank" rel="noopener">Download file ↗</a></div>';
     $('modal').classList.add('open'); $('x').onclick = closeModal;
+    if (kind === 'm' && /\.(ies|ldt)$/i.test(it.path)) loadPhotometry(it);
+  }
+  /* Fetch the demo file through the CORS proxy and show all of its photometric data. */
+  async function loadPhotometry(it){
+    const body = $('sheet').querySelector('.body'), host = document.createElement('div');
+    host.innerHTML = '<div class="pv"><div class="pv-msg">Loading the photometric data...</div></div>'; body.appendChild(host);
+    $('sheet').classList.add('wide');
+    try{
+      const r = await fetch(proxied(dl(it.path)));
+      if (!r.ok) throw new Error('The server answered ' + r.status + '.');
+      const buf = await r.arrayBuffer(); let txt;
+      try{ txt = new TextDecoder('utf-8', {fatal:true}).decode(buf); }catch(e){ txt = new TextDecoder('windows-1252').decode(buf); }
+      if (/^\s*\{.*"redirect"/.test(txt.slice(0, 200))) throw new Error('The download link redirects to another host. Use Download file instead.');
+      PhotView.mount(host, txt, it.name);
+    }catch(e){
+      host.innerHTML = '<div class="pv"><div class="pv-msg bad">Could not load the photometric data: ' + esc(e.message) + ' Check the CORS proxy prefix at the top of the page, or use Download file.</div></div>';
+    }
   }
   const closeModal = () => $('modal').classList.remove('open');
 

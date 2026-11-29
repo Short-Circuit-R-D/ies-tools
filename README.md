@@ -24,3 +24,5 @@ design-guides/            Lighting Analysts how-to index
 - IESDesk needs Enterprise or the API pilot. The contract can change before its public launch.
 - Floor Plan AI exports DXF, not DWG (DWG is proprietary). Default models are editable in the page.
 - Design Guides notes are short summaries from each guide's teaser; always open the original.
+
+shared/js/phot-view.js    photometry viewer used by the Photometric API demo gallery (beam/field angle drawing, all data, charts, table)
